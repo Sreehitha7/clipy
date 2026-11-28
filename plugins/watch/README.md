@@ -96,3 +96,26 @@ recordings, is free to start with a 7-day free trial, no card.
 - Something not working? Run `clipy doctor`.
 
 License: Apache-2.0.
+
+
+## Troubleshooting local video
+
+The `/watch` command supports YouTube links, public Loom links, and local video files. Local files require additional setup.
+
+Before importing a local video:
+
+1. Check whether the local transcription components are available:
+
+   `clipy local status`
+
+2. If prompted to download transcription models or the speech engine, review the download size and confirm only if you want to proceed.
+
+3. Import the video using the local option:
+
+   `clipy context import "/path/to/video.mp4" --local`
+
+If the transcript is missing or the import reports a transcription error, check the transcript details in the import result. A successful import does not always mean transcription succeeded.
+
+A local video without an audio track will not produce transcript segments.
+
+For YouTube videos, captions may be unavailable. If the video has no accessible captions, `/watch` may not be able to produce a transcript.
