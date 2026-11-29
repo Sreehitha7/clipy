@@ -258,6 +258,32 @@ describe("transcription presets", () => {
     }
   });
 
+  it("refuses CLIPY_TRANSCRIBE_BASE_URL with a saved Deepgram provider", () => {
+    saveConfig(
+      { transcription: { kind: "deepgram", apiKey: "dg-secret", model: "nova-3" } },
+      env,
+    );
+
+    const error = errorOf(() =>
+      loadConfig({ ...env, CLIPY_TRANSCRIBE_BASE_URL: "http://127.0.0.1:8000/v1" }),
+    );
+
+    expect(error.message).toContain("CLIPY_TRANSCRIBE_BASE_URL");
+    expect(error.message).toContain("deepgram");
+    expect(error.message).not.toContain("dg-secret");
+    expect(error.stack ?? "").not.toContain("dg-secret");
+  });
+
+  it("refuses CLIPY_TRANSCRIBE_BASE_URL with a saved local provider", () => {
+    saveConfig({ transcription: { kind: "local", model: "multilingual" } }, env);
+
+    const error = errorOf(() =>
+      loadConfig({ ...env, CLIPY_TRANSCRIBE_BASE_URL: "http://127.0.0.1:8000/v1" }),
+    );
+
+    expect(error.message).toContain("CLIPY_TRANSCRIBE_BASE_URL");
+    expect(error.message).toContain("local");
+  });
   it("picks the multilingual local model", () => {
     saveConfig({ transcription: { kind: "local", model: "multilingual" } }, env);
     expect(loadConfig(env).transcription).toEqual({ kind: "local", model: "multilingual" });
